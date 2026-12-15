@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Default capabilities for 五行智能选股","local":true,"windows":["main"],"permissions":["core:default","core:window:allow-show","core:window:allow-hide","core:window:allow-set-focus","core:window:allow-unminimize","dialog:default","opener:default","notification:default","updater:default","autostart:default","process:default"]}}

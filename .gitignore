@@ -1,0 +1,9 @@
+node_modules
+dist
+src-tauri/target
+src-tauri/WixTools
+*.key
+*.pem
+tauri-signing.key
+.DS_Store
+Thumbs.db

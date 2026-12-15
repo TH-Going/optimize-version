@@ -1,0 +1,59 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "五行智能选股",
+  "version": "2.0.0",
+  "identifier": "com.wuxing.stockpicker",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "五行智能选股 · 板块 · 情绪 · 选股终端",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1180,
+        "minHeight": 720,
+        "center": true,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "createUpdaterArtifacts": false,
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "resources/sample_board_daily.xlsx": "resources/sample_board_daily.xlsx"
+    },
+    "windows": {
+      "nsis": {
+        "languages": ["SimpChinese"],
+        "displayLanguageSelector": false,
+        "installMode": "currentUser",
+        "compression": "lzma"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDM3RjA4MkQ3RTU3NzRBMjEKUldRaFNuZmwxNEx3TjlsQkNMSVhveEgvd1ZXaExUYzN3NVMzRUFoam8xS0ZRaDhJUmthMUUvUzMK",
+      "endpoints": [
+        "https://github.com/TH-Going/optimize-version/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}

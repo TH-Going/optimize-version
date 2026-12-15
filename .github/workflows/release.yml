@@ -1,0 +1,74 @@
+name: Release Windows Installer
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (e.g. v2.0.0)'
+        required: false
+        default: 'v2.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: '10'
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile || pnpm install
+
+      - name: Determine release tag & signing mode
+        id: meta
+        shell: pwsh
+        env:
+          HAS_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          $tag = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}" } elseif ($env:INPUT_TAG) { $env:INPUT_TAG } else { "v2.0.0" }
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "tag=$tag"
+          if ($env:HAS_KEY -eq "true") {
+            Add-Content -Path $env:GITHUB_OUTPUT -Value "tauri_args=--config src-tauri/tauri.release.conf.json --bundles nsis"
+          } else {
+            Add-Content -Path $env:GITHUB_OUTPUT -Value "tauri_args=--bundles nsis"
+          }
+
+      - name: Build Tauri Windows NSIS installer
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ steps.meta.outputs.tag }}
+          releaseName: '五行智能选股 ${{ steps.meta.outputs.tag }}'
+          releaseBody: '点击下载下方 `*-setup.exe` 安装包即可安装使用；已安装用户可在软件内「系统与诊断 → 版本更新」检查最新版本。'
+          releaseDraft: false
+          prerelease: false
+          args: ${{ steps.meta.outputs.tauri_args }}
